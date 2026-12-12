@@ -1,0 +1,61 @@
+/* ───────────── VEDA design tokens (colours are set per theme in themes.ts) ───────────── */
+:root {
+  --bg: #F7EFEA; --bg-2: #F2E3DE; --surface: #FFF9F6; --surface-sunk: #F3E6E1;
+  --ink: #3A2A2E; --ink-muted: #76606A; --accent: #D9A6AD; --accent-strong: #9E5463; --on-accent: #fff;
+  --blush: #F0D5D3; --line: rgba(58,42,46,.11); --sun: #FFE4BE; --sun-strength: .55; --shadow-rgb: 58,42,46;
+  --success: #5F8A6B; --warn: #B07B30; --danger: #B3495A;
+
+  --font-serif: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-scale: 1;
+
+  --fs-xs: calc(12px * var(--text-scale)); --fs-sm: calc(13px * var(--text-scale)); --fs-md: calc(14px * var(--text-scale));
+  --fs-base: calc(15.5px * var(--text-scale)); --fs-lg: calc(18px * var(--text-scale)); --fs-xl: calc(22px * var(--text-scale));
+  --fs-2xl: calc(28px * var(--text-scale)); --fs-3xl: calc(36px * var(--text-scale)); --fs-4xl: calc(46px * var(--text-scale));
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --pad: 20px; --gap: 18px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(var(--shadow-rgb), .05), 0 8px 24px rgba(var(--shadow-rgb), .06);
+  --shadow-2: 0 2px 6px rgba(var(--shadow-rgb), .08), 0 24px 60px rgba(var(--shadow-rgb), .16);
+  --ease: cubic-bezier(.2,.7,.2,1); --t-fast: 160ms; --t-med: 240ms;
+  --rail-w: 232px; --rail-w-collapsed: 68px;
+}
+:root[data-density="comfortable"] { --pad: 24px; --gap: 22px; }
+:root[data-density="compact"] { --pad: 14px; --gap: 12px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-sans); font-size: var(--fs-base); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv11', 'ss01';
+}
+h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 500; line-height: 1.15; margin: 0; letter-spacing: -0.01em; font-variation-settings: 'opsz' 72, 'SOFT' 50; }
+h1 { font-size: var(--fs-3xl); } h2 { font-size: var(--fs-2xl); } h3 { font-size: var(--fs-lg); } h4 { font-size: var(--fs-base); }
+p { margin: 0 0 .6em; }
+a { color: var(--accent-strong); text-underline-offset: 2px; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.num, .tabular { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+.small { font-size: var(--fs-sm); }
+.xs { font-size: var(--fs-xs); }
+.serif { font-family: var(--font-serif); }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--blush); }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 1000; background: var(--accent-strong); color: var(--on-accent); padding: 8px 14px; border-radius: var(--r-sm); }
+.skip-link:focus { top: 12px; }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(var(--shadow-rgb), .22) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgba(var(--shadow-rgb), .18); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
