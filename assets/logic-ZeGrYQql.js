@@ -1,0 +1,1 @@
+import{Ct as e,St as t}from"./index-_4qcyROy.js";async function n(n,r){let i=t(`habitChecks`),a=await i.where(`[habitId+date]`).equals([n,r]).first();if(a)await i.delete(a.id);else{let t=new Date().toISOString();await i.add({id:e(),habitId:n,date:r,createdAt:t,updatedAt:t})}}export{n as t};
