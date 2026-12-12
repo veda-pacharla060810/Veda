@@ -45,7 +45,7 @@ export function PhotoCarousel() {
 
   const cur = photos[i];
   return (
-    <section class="carousel card" aria-roledescription="carousel" aria-label="Your photos">
+    <section class="carousel" aria-roledescription="carousel" aria-label="Your photos">
       {!n ? (
         <div class="carousel__empty">
           <Icon name="image" size={30} />

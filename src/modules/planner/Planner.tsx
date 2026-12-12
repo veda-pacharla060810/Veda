@@ -82,7 +82,7 @@ function DayPlan({ date, overlay, onEdit }: { date: string; overlay: boolean; on
   const total = entries.reduce((s, e) => s + (e.start && e.end ? spanMinutes(e.start, e.end) : 0), 0);
   return (
     <div class="grid-2" style={{ gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' }}>
-      <Card>
+      <Card variant="veil">
         {(p.dayStart || p.dayEnd) && <div class="small muted" style={{ marginBottom: 10 }}>Your day: {p.dayStart ? fmtTime(p.dayStart) : '—'} to {p.dayEnd ? fmtTime(p.dayEnd) : '—'}</div>}
         <form class="hstack" style={{ flexWrap: 'nowrap', marginBottom: 14 }} onSubmit={async (e) => { e.preventDefault(); if (!quick.trim()) return; await save('schedule', { title: quick.trim(), date, order: entries.length, recurring: 0 }); setQuick(''); }}>
           <input class="input" value={quick} placeholder="Quick add an activity (add times by opening it)" aria-label="Quick add activity" onInput={(e) => setQuick((e.target as HTMLInputElement).value)} />
@@ -120,7 +120,7 @@ function DayPlan({ date, overlay, onEdit }: { date: string; overlay: boolean; on
           </div>
         )}
       </Card>
-      <Card title="This day">
+      <Card variant="plain" eyebrow="At a glance" title="This day">
         <div class="stack-sm">
           <div class="stat"><span class="stat__value">{entries.length}</span><span class="stat__label">entries</span></div>
           {total > 0 && <div class="stat"><span class="stat__value">{fmtDuration(total)}</span><span class="stat__label">planned time</span></div>}

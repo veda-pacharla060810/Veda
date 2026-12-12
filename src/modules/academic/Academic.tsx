@@ -54,26 +54,26 @@ function Overview() {
     return <Card><Empty icon="academic" title="Set up your Academic Center" text="Nothing is pre-filled. Start by adding your classes or subjects, then your own timetable, assignments and exams." action={<div class="hstack" style={{ justifyContent: 'center' }}><Button variant="primary" onClick={() => navigate('academic/classes', { new: '1' })}>Add a class</Button><Button onClick={() => navigate('academic/terms')}>Set up terms</Button></div>} /></Card>;
   }
   return (
-    <div class="grid-2">
-      <Card title="Today's timetable" actions={<a class="btn btn--quiet btn--sm" href="#/academic/timetable">Timetable</a>}>
+    <div class="grid-2 study-desk">
+      <Card variant="veil" eyebrow="On the desk today" title="Timetable" actions={<a class="btn btn--quiet btn--sm" href="#/academic/timetable">Timetable</a>}>
         {!tt?.slots.length ? <p class="small muted">{tt?.key ? 'No periods set up for today.' : 'No school today, or your timetable isn’t set up yet.'}</p> : (
           <div class="list">{tt.slots.map((s) => (
             <div class="row"><span class="time-col">{fmtTime(s.start)}–{fmtTime(s.end)}</span><span class="dot" style={{ background: s.kind === 'break' ? 'var(--line)' : cls(s.classId)?.color }} /><div class="row__main"><div class="row__title">{s.kind === 'break' ? s.label || 'Break' : cls(s.classId)?.name || s.label}</div>{(s.room || cls(s.classId)?.room) && <div class="row__meta">{s.room || cls(s.classId)?.room}</div>}</div></div>
           ))}</div>
         )}
       </Card>
-      <Card title="Upcoming exams" actions={<a class="btn btn--quiet btn--sm" href="#/academic/exams">All exams</a>}>
+      <Card eyebrow="Counting down" title="Upcoming exams" actions={<a class="btn btn--quiet btn--sm" href="#/academic/exams">All exams</a>}>
         {!exams.length ? <p class="small muted">No upcoming exams.</p> : <div class="list">{exams.slice(0, 5).map((e) => (
           <div class="row row--click" onClick={() => navigate('academic/exams', { open: e.id })}><span class="dot" style={{ background: cls(e.classId)?.color }} /><div class="row__main"><div class="row__title">{e.title}</div><div class="row__meta">{cls(e.classId)?.name} · {fmtShort(e.date)}</div></div><span class="chip">{countdown(e.date, e.time)}</span></div>
         ))}</div>}
       </Card>
-      <Card title="Assignments due" actions={<a class="btn btn--quiet btn--sm" href="#/academic/assignments">All</a>}>
+      <Card variant="plain" eyebrow="To hand in" title="Assignments due" actions={<a class="btn btn--quiet btn--sm" href="#/academic/assignments">All</a>}>
         {!asg.length ? <p class="small muted">Nothing outstanding.</p> : <div class="list">{asg.sort((a, b) => (a.due || '9').localeCompare(b.due || '9')).slice(0, 6).map((a) => (
           <div class="row"><input type="checkbox" class="tick" aria-label={`Mark ${a.title} done`} onChange={() => save('assignments', { id: a.id, done: true })} />
             <div class="row__main" style={{ cursor: 'pointer' }} onClick={() => navigate('academic/assignments', { open: a.id })}><div class="row__title">{a.title}</div><div class="row__meta">{cls(a.classId)?.name}{a.due && <span class={a.due < today ? 'badge-high' : ''}>{relDay(a.due)}</span>}</div></div></div>
         ))}</div>}
       </Card>
-      <Card title="Recent materials" actions={<a class="btn btn--quiet btn--sm" href="#/academic/materials">Library</a>}>
+      <Card variant="plain" eyebrow="From the archive" title="Recent materials" actions={<a class="btn btn--quiet btn--sm" href="#/academic/materials">Library</a>}>
         {!mats.length ? <p class="small muted">No study materials uploaded yet.</p> : <div class="list">{mats.map((m) => (
           <div class="row row--click" onClick={() => navigate('academic/materials', { open: m.id })}><KindBadge kind={m.kind} name={m.fileName} /><div class="row__main"><div class="row__title">{m.name}</div><div class="row__meta">{cls(m.classId)?.name || 'Unfiled'}</div></div></div>
         ))}</div>}
@@ -213,7 +213,7 @@ function Assignments() {
         <span class="grow" />
         <Button variant="primary" icon="plus" onClick={() => setEditing({ priority: 'none', classId: cls || null })}>New assignment</Button>
       </div>
-      <Card>
+      <Card variant="plain">
         {!shown.length ? <Empty icon="academic" title={list.length ? 'No assignments match' : 'No assignments yet'} action={<Button variant="primary" onClick={() => setEditing({ priority: 'none' })}>New assignment</Button>} /> : (
           <div class="list">{shown.map((a) => {
             const c = classes.find((x) => x.id === a.classId);

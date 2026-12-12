@@ -3,7 +3,7 @@ import { prefs, setPrefs, markOnboarded } from '../data/prefs';
 import { useSignal } from '../lib/signal';
 import { THEMES } from './themes';
 import { MODULES, moduleState, setModuleState } from './registry';
-import { WIDGETS, saveLayout } from '../modules/dashboard/meta';
+import { WIDGETS, saveLayout, DEFAULT_LAYOUT } from '../modules/dashboard/meta';
 import { CURRENCIES } from '../domain/money';
 import { Button } from '../components/ui';
 import { Icon } from '../components/Icon';
@@ -18,7 +18,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const [widgets, setWidgets] = useState<Set<string>>(new Set(['welcome', 'photos', 'quick', 'deadlines']));
 
   const finish = async () => {
-    const layout = WIDGETS.map((w) => ({ id: w.id, size: w.size, hidden: !widgets.has(w.id) }));
+    const layout = DEFAULT_LAYOUT.map((l) => ({ ...l, hidden: !widgets.has(l.id) }));
     await saveLayout(layout);
     await setModuleState({ enabled: { ...ms.enabled, dashboard: true } });
     requestPersistence();

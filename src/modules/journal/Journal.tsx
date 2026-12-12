@@ -53,9 +53,9 @@ export default function Journal() {
       </PageHead>
       <div class="split">
         <aside class="split__side stack">
-          <Card><MiniCalendar value={day || undefined} marks={marks} onPick={(d) => setDay(day === d ? null : d)} /></Card>
+          <Card variant="veil"><MiniCalendar value={day || undefined} marks={marks} onPick={(d) => setDay(day === d ? null : d)} /></Card>
           {day && <Button size="sm" onClick={() => setDay(null)}>Show all dates</Button>}
-          {!!tags.length && <Card title="Tags"><div class="hstack" style={{ gap: 6 }}>{tags.map((t) => <button class="chip chip--btn" aria-pressed={tag === t} onClick={() => setTag(tag === t ? '' : t)}>{t}</button>)}</div></Card>}
+          {!!tags.length && <Card variant="plain" title="Tags"><div class="hstack" style={{ gap: 6 }}>{tags.map((t) => <button class="chip chip--btn" aria-pressed={tag === t} onClick={() => setTag(tag === t ? '' : t)}>{t}</button>)}</div></Card>}
         </aside>
         <div>
           <div class="toolbar">

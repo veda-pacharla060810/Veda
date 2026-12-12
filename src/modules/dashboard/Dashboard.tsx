@@ -58,14 +58,15 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div class="spread" style={{ marginBottom: 14, justifyContent: 'flex-end' }}>
+      <div class="dash__arrange">
         {editing && <Button size="sm" icon="plus" onClick={() => setAdding(true)}>Add widget</Button>}
-        <Button size="sm" variant={editing ? 'primary' : 'default'} icon={editing ? 'check' : 'layout'} onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit layout'}</Button>
+        {editing ? <Button size="sm" variant="primary" icon="check" onClick={() => setEditing(false)}>Done arranging</Button>
+          : <button class="link dash__arrange-link" onClick={() => setEditing(true)}><Icon name="layout" size={14} />Arrange this page</button>}
       </div>
       {!visible.length && <Card><Empty icon="layout" title="Your dashboard is empty" text="Add the widgets you want to see here." action={<Button variant="primary" onClick={() => { setEditing(true); setAdding(true); }}>Add widgets</Button>} /></Card>}
       <div class={'dash' + (editing ? ' dash--editing' : '')}>
         {visible.map((l, i) => (
-          <div class={`dash__cell size-${l.size}`} key={l.id} draggable={editing}
+          <div class={`dash__cell size-${l.size} w-${l.id}`} key={l.id} draggable={editing}
             onDragStart={() => setDragId(l.id)} onDragOver={(e) => editing && e.preventDefault()} onDrop={() => dropOn(l.id)}>
             {editing && (
               <div class="dash__tools" role="toolbar" aria-label={`${WIDGETS.find((w) => w.id === l.id)?.title} widget`}>
@@ -137,65 +138,81 @@ function Welcome() {
     const n = (await table('tasks').count()) + (await table('events').count()) + (await table('journal').count()) + (await table('notes').count()) + (await table('files').count()) + (await table('expenses').count());
     return n > 0;
   }, [p.lastBackupAt, p.backupReminderDays]);
+  const [first, ...rest] = greeting(now).split(' ');
   return (
     <section class="welcome">
-      <p class="welcome__date">{fmtDate(todayKey(), { long: true, weekday: true })} · <span class="num">{fmtNowTime(now)}</span></p>
-      <h1 class="welcome__greet">{greeting(now)}{p.name ? `, ${p.name}` : ''}</h1>
+      <p class="eyebrow welcome__date">{fmtDate(todayKey(), { long: true, weekday: true })}<span class="welcome__time num">{fmtNowTime(now)}</span></p>
+      <h1 class="welcome__greet">{first} <em>{rest.join(' ')}</em>{p.name ? <>,<br /><span class="welcome__name">{p.name}</span></> : null}</h1>
       {editing ? (
-        <form class="hstack" style={{ marginTop: 10, maxWidth: 560 }} onSubmit={(e) => { e.preventDefault(); setPrefs({ greetingMessage: msg.trim() }); setEditing(false); }}>
-          <input class="input grow" value={msg} autoFocus placeholder="A message to yourself" aria-label="Personal message" onInput={(e) => setMsg((e.target as HTMLInputElement).value)} />
-          <Button type="submit" variant="primary" size="sm">Save</Button>
+        <form class="hstack welcome__form" onSubmit={(e) => { e.preventDefault(); setPrefs({ greetingMessage: msg.trim() }); setEditing(false); }}>
+          <input class="input grow" value={msg} autoFocus placeholder="A line to yourself" aria-label="Personal message" onInput={(e) => setMsg((e.target as HTMLInputElement).value)} />
+          <Button type="submit" variant="primary" size="sm">Keep</Button>
           <Button size="sm" variant="quiet" onClick={() => setEditing(false)}>Cancel</Button>
         </form>
       ) : (
         <button class="welcome__msg" onClick={() => { setMsg(p.greetingMessage); setEditing(true); }} title="Edit your message">
-          {p.greetingMessage ? <span class="serif">“{p.greetingMessage}”</span> : <span class="muted">Add a personal message…</span>}
+          {p.greetingMessage ? <span>“{p.greetingMessage}”</span> : <span class="welcome__placeholder">Write yourself a line for today…</span>}
           <Icon name="edit" />
         </button>
       )}
       {needsBackup && (
-        <div class="notice" style={{ marginTop: 16, maxWidth: 560 }}>
-          {p.lastBackupAt ? `It's been a while since your last backup.` : `You haven't made a backup yet.`} Your data lives only in this browser. <a href="#/settings?tab=data">Export a backup</a>
-        </div>
+        <p class="welcome__note">
+          <span class="dot" style={{ background: 'var(--warn)' }} />
+          {p.lastBackupAt ? `It's been a while since your last backup.` : `You haven't made a backup yet.`} Everything lives only in this browser. <a class="link" href="#/settings?tab=data">Make one now</a>
+        </p>
       )}
     </section>
   );
 }
 
+const QUICK_PHRASE: Record<string, string> = {
+  task: 'a task', event: 'an event', schedule: 'a block of time', expense: 'an expense', note: 'a note', goal: 'a goal', habit: 'a habit',
+  journal: 'a journal entry', assignment: 'an assignment', exam: 'an exam', material: 'study material',
+};
 function QuickActions() {
   useSignal(moduleState);
   const items = QUICK_ACTIONS.filter((q) => isEnabled(q.mod));
-  if (!items.length) return <div class="small muted">Turn on modules in Settings to get quick actions.</div>;
+  if (!items.length) return <p class="small muted">Turn on modules in Settings to begin something here.</p>;
   return (
-    <div class="quick" role="group" aria-label="Quick actions">
-      {items.map((q) => <button class="quick__btn" onClick={() => quickNew(q.route)}><Icon name={q.icon} />{q.label}</button>)}
-    </div>
+    <section class="quick" aria-label="Quick actions">
+      <span class="eyebrow">Begin something</span>
+      <p class="quick__line">
+        {items.map((q, i) => (
+          <>
+            <button class="quick__btn" onClick={() => quickNew(q.route)}>{QUICK_PHRASE[q.id] || q.label}</button>
+            {i < items.length - 1 && <span class="quick__sep" aria-hidden="true">·</span>}
+          </>
+        ))}
+      </p>
+    </section>
   );
 }
 
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
 function Priorities() {
   const tasks = useLive(() => table('tasks').where('status').equals('open').toArray(), []) || [];
-  const top = tasks.filter((t) => t.priority && t.priority !== 'none' || t.due).sort(sortTasks).slice(0, 7);
+  const top = tasks.filter((t) => (t.priority && t.priority !== 'none') || t.due).sort(sortTasks).slice(0, 6);
   const [draft, setDraft] = useState('');
   return (
-    <Card title="Priorities" actions={<a class="btn btn--quiet btn--sm" href="#/tasks">All tasks</a>}>
-      <form class="hstack" style={{ flexWrap: 'nowrap', marginBottom: 6 }} onSubmit={async (e) => { e.preventDefault(); if (!draft.trim()) return; await save('tasks', { title: draft.trim(), status: 'open', priority: 'high', subtasks: [], tags: [] }); setDraft(''); }}>
-        <input class="input" value={draft} placeholder="Add a priority…" aria-label="New priority" onInput={(e) => setDraft((e.target as HTMLInputElement).value)} />
-        <Button type="submit" size="sm" iconOnly icon="plus" label="Add priority" />
-      </form>
-      {!top.length ? <Empty small title="No priorities yet" text="Tasks with a priority or due date appear here." /> : (
-        <div class="list">
-          {top.map((t) => (
-            <div class="row">
-              <input type="checkbox" class="tick" aria-label={`Complete ${t.title}`} onChange={() => setTaskDone(t, true)} />
-              <div class="row__main" style={{ cursor: 'pointer' }} onClick={() => navigate('tasks', { open: t.id })}>
-                <div class="row__title">{t.title}</div>
-                <div class="row__meta"><span class={`pri pri--${t.priority || 'none'}`} />{t.priority && t.priority !== 'none' ? t.priority : ''}{t.due && <span class={t.due < todayKey() ? 'badge-high' : ''}>{relDay(t.due)}</span>}</div>
+    <Card variant="plain" eyebrow="In focus" title="Priorities" actions={<a class="btn btn--quiet btn--sm" href="#/tasks">All tasks</a>} class="w-priorities__card">
+      {!top.length ? <Empty small title="Nothing pressing" text="Tasks with a priority or a due date gather here." /> : (
+        <ol class="numbered">
+          {top.map((t, i) => (
+            <li>
+              <span class="numbered__n">{ROMAN[i]}.</span>
+              <div class="grow" style={{ cursor: 'pointer', minWidth: 0 }} onClick={() => navigate('tasks', { open: t.id })}>
+                <div class="numbered__title">{t.title}</div>
+                <div class="row__meta">{t.priority && t.priority !== 'none' && <span class="hstack" style={{ gap: 5 }}><span class={`pri pri--${t.priority}`} />{t.priority}</span>}{t.due && <span class={t.due < todayKey() ? 'badge-high' : ''}>{relDay(t.due)}</span>}</div>
               </div>
-            </div>
+              <input type="checkbox" class="tick" aria-label={`Complete ${t.title}`} onChange={() => setTaskDone(t, true)} />
+            </li>
           ))}
-        </div>
+        </ol>
       )}
+      <form class="inline-add" onSubmit={async (e) => { e.preventDefault(); if (!draft.trim()) return; await save('tasks', { title: draft.trim(), status: 'open', priority: 'high', subtasks: [], tags: [] }); setDraft(''); }}>
+        <input class="input" value={draft} placeholder="Add a priority…" aria-label="New priority" onInput={(e) => setDraft((e.target as HTMLInputElement).value)} />
+        <Button type="submit" size="sm" variant="quiet" iconOnly icon="plus" label="Add priority" />
+      </form>
     </Card>
   );
 }
@@ -203,17 +220,25 @@ function Priorities() {
 function TodaySchedule() {
   const today = todayKey();
   const entries = useLive(() => entriesForDate(today), [today]) || [];
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const toMin = (t?: string) => (t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : NaN);
   return (
-    <Card title="Today" actions={<a class="btn btn--quiet btn--sm" href="#/planner">Planner</a>}>
-      {!entries.length ? <Empty small title="Nothing planned for today" text="Your schedule shows only the blocks you add yourself." action={<Button size="sm" onClick={() => quickNew('planner')}>Add a block</Button>} /> : (
-        <div class="list">
-          {entries.map((e) => (
-            <div class="row">
-              <span class="dot" style={{ background: e.color || 'var(--accent)' }} />
-              <div class="row__main"><div class="row__title">{e.title}</div><div class="row__meta num">{e.start ? `${fmtTime(e.start)}${e.end ? ' – ' + fmtTime(e.end) : ''}` : 'Any time'}</div></div>
-            </div>
-          ))}
-        </div>
+    <Card variant="veil" eyebrow="The shape of today" title={<h3 class="card__title">Today's <em>schedule</em></h3>} actions={<a class="btn btn--quiet btn--sm" href="#/planner">Planner</a>}>
+      {!entries.length ? <Empty small title="An open day" text="Your schedule only ever holds the blocks you add yourself." action={<button class="link" onClick={() => quickNew('planner')}>Add a block of time</button>} /> : (
+        <ol class="timeline">
+          {entries.map((e) => {
+            const past = !isNaN(toMin(e.end || e.start)) && toMin(e.end || e.start) < nowMin;
+            const nowOn = !isNaN(toMin(e.start)) && toMin(e.start) <= nowMin && (!e.end || toMin(e.end) > nowMin);
+            return (
+              <li class={(past ? 'past' : '') + (nowOn ? ' now' : '')} style={{ '--c': e.color || 'var(--accent)' } as any}>
+                <span class="timeline__time num">{e.start ? fmtTime(e.start) : 'Any time'}</span>
+                <span class="timeline__dot" />
+                <div class="timeline__body"><div class="timeline__title">{e.title}</div>{e.end && <div class="row__meta">until {fmtTime(e.end)}{nowOn && <span class="chip">now</span>}</div>}</div>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </Card>
   );
@@ -224,7 +249,7 @@ function CalendarWidget() {
   const items = useLive(() => calendarItems(addDays(t, -45), addDays(t, 75)), []) || [];
   const marks: Record<string, string[]> = {};
   for (const i of items) (marks[i.date] ||= []).push(i.color || '');
-  return <Card title="Calendar" actions={<a class="btn btn--quiet btn--sm" href="#/calendar">Open</a>}><MiniCalendar onPick={(d) => navigate('calendar', { date: d, view: 'day' })} marks={marks} /></Card>;
+  return <Card variant="veil" eyebrow="This month" title="Calendar" actions={<a class="btn btn--quiet btn--sm" href="#/calendar">Open</a>}><MiniCalendar onPick={(d) => navigate('calendar', { date: d, view: 'day' })} marks={marks} /></Card>;
 }
 
 const SOURCE_LABELS: Record<string, { label: string; mod: string }> = {
@@ -238,26 +263,27 @@ function Deadlines() {
   const avail = Object.entries(SOURCE_LABELS).filter(([, v]) => isEnabled(v.mod));
   const today = todayKey();
   return (
-    <Card title="Upcoming deadlines" actions={
-      <select class="select" aria-label="How far ahead" style={{ width: 'auto', minHeight: 32, height: 32, fontSize: 12 }} value={p.deadlineHorizonDays} onChange={(e) => setPrefs({ deadlineHorizonDays: Number((e.target as HTMLSelectElement).value) })}>
+    <Card eyebrow="On the horizon" title={<h3 class="card__title">Upcoming <em>deadlines</em></h3>} actions={
+      <select class="select" aria-label="How far ahead" style={{ width: 'auto' }} value={p.deadlineHorizonDays} onChange={(e) => setPrefs({ deadlineHorizonDays: Number((e.target as HTMLSelectElement).value) })}>
         <option value={7}>Next 7 days</option><option value={14}>Next 14 days</option><option value={30}>Next 30 days</option><option value={90}>Next 90 days</option>
       </select>}>
       {avail.length > 1 && (
-        <div class="hstack" style={{ gap: 6, marginBottom: 10 }} role="group" aria-label="Show deadlines from">
+        <div class="hstack" style={{ gap: 6, marginBottom: 12 }} role="group" aria-label="Show deadlines from">
           {avail.map(([k, v]) => {
             const on = p.deadlineSources.includes(k);
             return <button class="chip chip--btn" aria-pressed={on} onClick={() => setPrefs({ deadlineSources: on ? p.deadlineSources.filter((x) => x !== k) : [...p.deadlineSources, k] })}>{v.label}</button>;
           })}
         </div>
       )}
-      {!items.length ? <Empty small title="No upcoming deadlines" text="Due dates from your enabled modules will appear here." /> : (
-        <div class="list">
-          {items.slice(0, 9).map((i) => (
-            <div class="row row--click" onClick={() => navigate(i.route.split('?')[0], Object.fromEntries(new URLSearchParams(i.route.split('?')[1] || '')))}>
-              <span class="dot" style={{ background: i.color || 'var(--accent)' }} />
-              <div class="row__main"><div class="row__title">{i.title}</div><div class="row__meta"><span>{i.sourceLabel}</span><span>{fmtShort(i.date)}{i.time ? ' · ' + fmtTime(i.time) : ''}</span></div></div>
-              <span class={'small num ' + (i.date < today ? 'badge-high' : 'muted')}>{i.date < today ? 'overdue' : relDay(i.date)}</span>
-            </div>
+      {!items.length ? <Empty small title="A clear horizon" text="Due dates from the modules you choose will appear here." /> : (
+        <div class="ledger">
+          {items.slice(0, 8).map((i) => (
+            <button class="ledger__row" onClick={() => navigate(i.route.split('?')[0], Object.fromEntries(new URLSearchParams(i.route.split('?')[1] || '')))}>
+              <span class="ledger__date"><b>{Number(i.date.slice(8))}</b><small>{fmtShort(i.date).replace(/\d+/g, '').trim()}</small></span>
+              <span class="ledger__main"><span class="ledger__title">{i.title}</span><span class="row__meta"><span class="dot" style={{ background: i.color || 'var(--accent)' }} />{i.sourceLabel}{i.time ? ' · ' + fmtTime(i.time) : ''}</span></span>
+              <span class="ledger__lead" aria-hidden="true" />
+              <span class={'ledger__when ' + (i.date < today ? 'badge-high' : '')}>{i.date < today ? 'overdue' : relDay(i.date)}</span>
+            </button>
           ))}
         </div>
       )}
@@ -296,18 +322,19 @@ function Progress() {
       const as = await table('assignments').toArray();
       const month = monthKey(todayKey());
       const inMonth = as.filter((a) => a.due && monthKey(a.due) === month);
-      if (inMonth.length) out.push({ label: 'Assignments this month', value: inMonth.filter((a) => a.done).length, max: inMonth.length, text: `${inMonth.filter((a) => a.done).length} of ${inMonth.length} done`, href: 'academic/assignments' });
+      if (inMonth.length) out.push({ label: 'Assignments this month', value: inMonth.filter((a) => a.done).length, max: inMonth.length, text: `${inMonth.filter((a) => a.done).length} of ${inMonth.length}`, href: 'academic/assignments' });
     }
     return out;
   }, [ws]) || [];
   return (
-    <Card title="Progress">
-      {!data.length ? <Empty small title="No progress to show yet" text="Goals, habits, projects and assignments appear here once they exist." /> : (
-        <div class="stack-sm">
+    <Card variant="plain" eyebrow="Becoming" title="Progress">
+      {!data.length ? <Empty small title="Nothing to measure yet" text="Goals, habits, projects and assignments appear here once they exist." /> : (
+        <div class="progress-list">
           {data.map((d) => (
-            <a href={`#/${d.href}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div class="spread small" style={{ marginBottom: 4 }}><span class="ellipsis" style={{ maxWidth: '65%' }}>{d.label}</span><span class="muted num">{d.text}</span></div>
-              <div class="bar"><i style={{ width: `${Math.min(100, (d.value / d.max) * 100)}%` }} /></div>
+            <a href={`#/${d.href}`} class="progress-item">
+              <span class="progress-item__label">{d.label}</span>
+              <span class="progress-item__value">{d.text}</span>
+              <span class="bar"><i style={{ width: `${Math.min(100, (d.value / d.max) * 100)}%` }} /></span>
             </a>
           ))}
         </div>
@@ -324,14 +351,16 @@ function HabitsToday() {
     const all = await table('habitChecks').toArray();
     return hs.map((h) => ({ h, done: checks.some((c) => c.habitId === h.id), streak: currentStreak(h as any, new Set(all.filter((c) => c.habitId === h.id).map((c) => c.date)), today, prefs.value.weekStart) }));
   }, [today]) || [];
+  const doneN = data.filter((d) => d.done).length;
   return (
-    <Card title="Habits today" actions={<a class="btn btn--quiet btn--sm" href="#/habits">All habits</a>}>
+    <Card variant="veil" eyebrow={data.length ? `${doneN} of ${data.length} today` : 'Rituals'} title="Habits" actions={<a class="btn btn--quiet btn--sm" href="#/habits">All</a>}>
       {!data.length ? <Empty small title="No habits due today" /> : (
-        <div class="list">
+        <div class="habit-pills">
           {data.map(({ h, done, streak }) => (
-            <label class="row" style={{ cursor: 'pointer' }}>
+            <label class={'habit-pill' + (done ? ' on' : '')}>
               <input type="checkbox" class="tick" checked={done} onChange={() => toggleCheck(h.id, today)} />
-              <div class="row__main"><div class="row__title">{h.name}</div>{streak > 0 && <div class="row__meta">{streak} {h.freq === 'weekly' ? 'week' : 'day'} streak</div>}</div>
+              <span class="grow">{h.name}</span>
+              {streak > 0 && <span class="habit-pill__streak num">{streak}<small>{h.freq === 'weekly' ? 'wk' : 'd'}</small></span>}
             </label>
           ))}
         </div>
@@ -341,16 +370,16 @@ function HabitsToday() {
 }
 
 function RecentNotes() {
-  const notes = useLive(() => table('notes').orderBy('updatedAt').reverse().filter((n) => !n.archived).limit(5).toArray(), []) || [];
+  const notes = useLive(() => table('notes').orderBy('updatedAt').reverse().filter((n) => !n.archived).limit(4).toArray(), []) || [];
   return (
-    <Card title="Recent notes" actions={<a class="btn btn--quiet btn--sm" href="#/vault">{moduleName('vault')}</a>}>
-      {!notes.length ? <Empty small title="No notes yet" action={<Button size="sm" onClick={() => quickNew('vault')}>Write a note</Button>} /> : (
-        <div class="list">{notes.map((n) => (
-          <div class="row row--click" onClick={() => navigate('vault', { open: n.id })}>
-            <Icon name="vault" />
-            <div class="row__main"><div class="row__title">{n.title || 'Untitled note'}</div><div class="row__meta ellipsis">{plainText(n.body, 90)}</div></div>
-            <span class="xs muted">{relDay(n.updatedAt.slice(0, 10))}</span>
-          </div>
+    <Card variant="plain" eyebrow="From the vault" title="Recent notes" actions={<a class="btn btn--quiet btn--sm" href="#/vault">{moduleName('vault')}</a>}>
+      {!notes.length ? <Empty small title="No notes yet" action={<button class="link" onClick={() => quickNew('vault')}>Write the first one</button>} /> : (
+        <div class="index-cards">{notes.map((n, i) => (
+          <button class="index-card" style={{ '--tilt': `${[-0.8, 0.6, -0.4, 0.9][i % 4]}deg` } as any} onClick={() => navigate('vault', { open: n.id })}>
+            <span class="index-card__title">{n.title || 'Untitled note'}</span>
+            <span class="index-card__text">{plainText(n.body, 110) || '—'}</span>
+            <span class="index-card__date">{relDay(n.updatedAt.slice(0, 10))}</span>
+          </button>
         ))}</div>
       )}
     </Card>
@@ -361,12 +390,12 @@ function RecentMaterials() {
   const mats = useLive(() => table('materials').orderBy('createdAt').reverse().limit(5).toArray(), []) || [];
   const classes = useLive(() => table('classes').toArray(), []) || [];
   return (
-    <Card title="Recent materials" actions={<a class="btn btn--quiet btn--sm" href="#/academic/materials">Library</a>}>
-      {!mats.length ? <Empty small title="No study materials yet" action={<Button size="sm" onClick={() => quickNew('academic/materials')}>Upload</Button>} /> : (
+    <Card variant="plain" eyebrow="The archive" title="Recent materials" actions={<a class="btn btn--quiet btn--sm" href="#/academic/materials">Library</a>}>
+      {!mats.length ? <Empty small title="No study materials yet" action={<button class="link" onClick={() => quickNew('academic/materials')}>Upload something</button>} /> : (
         <div class="list">{mats.map((m) => (
           <div class="row row--click" onClick={() => navigate('academic/materials', { open: m.id })}>
             <KindBadge kind={m.kind} name={m.fileName} />
-            <div class="row__main"><div class="row__title">{m.name}</div><div class="row__meta">{classes.find((c) => c.id === m.classId)?.name || 'Unfiled'}</div></div>
+            <div class="row__main"><div class="row__title">{m.name}</div><div class="row__meta">{classes.find((c) => c.id === m.classId)?.name || 'Unfiled'} · {relDay(m.createdAt.slice(0, 10))}</div></div>
           </div>
         ))}</div>
       )}
@@ -379,16 +408,18 @@ function ExamCountdowns() {
   const today = todayKey();
   const exams = useLive(() => table('exams').where('date').aboveOrEqual(today).sortBy('date'), [today]) || [];
   const classes = useLive(() => table('classes').toArray(), []) || [];
+  const next = exams[0];
+  const days = next ? Math.round((new Date(next.date + 'T00:00').getTime() - new Date(today + 'T00:00').getTime()) / 86400000) : 0;
   return (
-    <Card title="Exam countdowns">
-      {!exams.length ? <Empty small title="No upcoming exams" /> : (
-        <div class="list">{exams.slice(0, 5).map((e) => (
-          <div class="row row--click" onClick={() => navigate('academic/exams', { open: e.id })}>
-            <span class="dot" style={{ background: classes.find((c) => c.id === e.classId)?.color }} />
-            <div class="row__main"><div class="row__title">{e.title}</div><div class="row__meta">{fmtShort(e.date)}</div></div>
-            <span class="chip">{countdown(e.date, e.time)}</span>
-          </div>
-        ))}</div>
+    <Card eyebrow="Counting down" title="Exams">
+      {!next ? <Empty small title="No exams ahead" /> : (
+        <div class="countdown" onClick={() => navigate('academic/exams', { open: next.id })} role="button" tabIndex={0}>
+          <span class="countdown__n">{days}</span>
+          <span class="countdown__unit">{days === 1 ? 'day' : 'days'} until</span>
+          <span class="countdown__title">{next.title}</span>
+          <span class="row__meta"><span class="dot" style={{ background: classes.find((c) => c.id === next.classId)?.color }} />{fmtShort(next.date)}</span>
+          {exams.length > 1 && <div class="countdown__more">{exams.slice(1, 4).map((e) => <div class="spread small"><span class="ellipsis">{e.title}</span><span class="muted num">{countdown(e.date, e.time)}</span></div>)}</div>}
+        </div>
       )}
     </Card>
   );
@@ -405,8 +436,8 @@ function BudgetWidget() {
   }, [month]);
   if (!d) return null;
   return (
-    <Card title="This month's spending" actions={<a class="btn btn--quiet btn--sm" href="#/finance">Finance</a>}>
-      {!d.count && d.budget == null ? <Empty small title="No expenses this month" action={<Button size="sm" onClick={() => quickNew('finance')}>Add expense</Button>} /> : (
+    <Card variant="veil" eyebrow="This month" title="Spending" actions={<a class="btn btn--quiet btn--sm" href="#/finance">Finance</a>}>
+      {!d.count && d.budget == null ? <Empty small title="Nothing spent yet" action={<button class="link" onClick={() => quickNew('finance')}>Add an expense</button>} /> : (
         <div class="stack-sm">
           <div class="stat"><span class="stat__value">{fmtMoney(d.spent)}</span><span class="stat__label">{d.count} expense{d.count === 1 ? '' : 's'}</span></div>
           {d.budget != null && <><div class="bar"><i style={{ width: `${Math.min(100, (d.spent / Math.max(1, d.budget)) * 100)}%`, background: d.spent > d.budget ? 'var(--danger)' : undefined }} /></div>

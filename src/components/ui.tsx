@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal, useSignal } from '../lib/signal';
+import { route } from '../lib/router';
+import { MODULES } from '../app/registry';
 import { Icon } from './Icon';
 
 /* ───────── Button ───────── */
@@ -18,12 +20,12 @@ export function Button({ variant = 'default', size, icon, iconOnly, label, child
 }
 
 /* ───────── Card ───────── */
-export function Card({ title, actions, children, class: cls, foot, ...rest }: { title?: ComponentChildren; actions?: ComponentChildren; children?: ComponentChildren; class?: string; foot?: ComponentChildren } & Record<string, any>) {
+export function Card({ title, eyebrow, variant = 'paper', actions, children, class: cls, foot, ...rest }: { title?: ComponentChildren; eyebrow?: string; variant?: 'paper' | 'veil' | 'plain'; actions?: ComponentChildren; children?: ComponentChildren; class?: string; foot?: ComponentChildren } & Record<string, any>) {
   return (
-    <section class={'card lit ' + (cls || '')} {...(rest as any)}>
-      {(title || actions) && (
+    <section class={`card ${variant === 'paper' ? 'lit' : 'card--' + variant} ` + (cls || '')} {...(rest as any)}>
+      {(title || actions || eyebrow) && (
         <div class="card__head">
-          {typeof title === 'string' ? <h3 class="card__title">{title}</h3> : title || <span />}
+          {typeof title === 'string' || eyebrow ? <div>{eyebrow && <span class="eyebrow eyebrow--plain card__eyebrow">{eyebrow}</span>}{typeof title === 'string' ? <h3 class="card__title">{title}</h3> : title}</div> : title || <span />}
           {actions && <div class="hstack">{actions}</div>}
         </div>
       )}
@@ -33,12 +35,21 @@ export function Card({ title, actions, children, class: cls, foot, ...rest }: { 
   );
 }
 
-export function PageHead({ title, sub, children }: { title: string; sub?: ComponentChildren; children?: ComponentChildren }) {
+const GROUP_EYEBROW: Record<string, string> = { Home: 'Home', Plan: 'Plan', Grow: 'Grow', Record: 'Record', Manage: 'Manage', Know: 'Know', Insights: 'Insights' };
+export function PageHead({ title, sub, children, eyebrow }: { title: string; sub?: ComponentChildren; children?: ComponentChildren; eyebrow?: string }) {
   useEffect(() => { document.title = `${title} · VEDA`; }, [title]);
+  const r = useSignal(route);
+  const mod = MODULES.find((m) => m.id === r.parts[0]);
+  const idx = mod ? MODULES.indexOf(mod) + 1 : 0;
+  const eb = eyebrow ?? (mod ? `${GROUP_EYEBROW[mod.group]} · No. ${String(idx).padStart(2, '0')}` : r.parts[0] === 'settings' ? 'Your preferences' : '');
+  // the last word of a title is set in italic, like a magazine headline
+  const words = title.split(' ');
+  const head = words.length > 1 ? <>{words.slice(0, -1).join(' ')} <em>{words[words.length - 1]}</em></> : <em>{title}</em>;
   return (
     <header class="page__head">
       <div>
-        <h1 class="page__title">{title}</h1>
+        {eb && <div class="eyebrow page__eyebrow">{eb}</div>}
+        <h1 class="page__title">{head}</h1>
         {sub && <div class="page__sub">{sub}</div>}
       </div>
       {children && <div class="hstack">{children}</div>}

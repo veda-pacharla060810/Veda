@@ -12,6 +12,7 @@ import { THEMES } from './themes';
 import { useStorageEstimate } from './storage';
 import { fmtBytes } from '../domain/format';
 import { startReminders } from './reminders';
+import { LightVeil } from './Atmosphere';
 
 export const QUICK_ACTIONS = [
   { id: 'task', label: 'Task', icon: 'tasks', mod: 'tasks', route: 'tasks' },
@@ -69,6 +70,7 @@ export function Shell() {
           <a href="#/" class="brand" aria-label="VEDA Command Center, home">
             <span class="brand__name">VEDA</span>
             <span class="brand__sub">COMMAND CENTER</span>
+            <span class="brand__mark" aria-hidden="true">V</span>
           </a>
           <div class="nav">
             {groups.map((g) => {
@@ -99,15 +101,15 @@ export function Shell() {
           <header class="topbar">
             <Button variant="quiet" iconOnly icon="menu" label="Open menu" class="mobile-only" onClick={() => setMobileOpen(true)} />
             <button class="topbar__search" onClick={() => setPalette(true)} aria-label="Search or run a command">
-              <Icon name="search" /><span>Search or run a command…</span><span class="kbd topbar__kbd">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</span>
+              <Icon name="search" /><span>Search, or go anywhere…</span><span class="kbd topbar__kbd">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</span>
             </button>
             <div style={{ position: 'relative', marginLeft: 'auto' }}>
-              {!!quick.length && <Button variant="primary" icon="plus" onClick={() => setNewMenu(!newMenu)} aria-haspopup="menu" aria-expanded={newMenu}><span class="topbar__new-label">New</span></Button>}
+              {!!quick.length && <Button icon="plus" onClick={() => setNewMenu(!newMenu)} aria-haspopup="menu" aria-expanded={newMenu}><span class="topbar__new-label">Create</span></Button>}
               {newMenu && <QuickMenu items={quick} onClose={() => setNewMenu(false)} />}
             </div>
           </header>
           <main id="main" tabIndex={-1} class="page" style={{ outline: 'none' }}>
-            <Suspense fallback={<div class="muted" style={{ padding: 40 }}>Opening…</div>}>{page}</Suspense>
+            <Suspense fallback={<div class="muted it" style={{ padding: 40, fontSize: 20 }}>Opening…</div>}><div class="page-enter" key={r.parts.slice(0, 2).join('/') || 'home'}>{page}</div></Suspense>
           </main>
         </div>
       </div>
@@ -121,6 +123,7 @@ export function Shell() {
       </nav>
       {!!quick.length && <button class="fab" aria-label="Create new" onClick={() => setNewMenu(true)}><Icon name="plus" /></button>}
 
+      <LightVeil />
       {palette && <Palette onClose={() => setPalette(false)} />}
       <Toasts />
       <ConfirmHost />

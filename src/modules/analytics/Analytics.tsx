@@ -104,7 +104,7 @@ export default function Analytics() {
             const b = blocks[m.id];
             const anyTrend = b.trend.some((x: number) => x > 0);
             return (
-              <Card title={m.label}>
+              <Card variant={['veil', 'paper', 'plain'][active.indexOf(m) % 3] as any} title={m.label}>
                 {!b.has ? <p class="small muted">No {m.label.toLowerCase()} recorded in {label(month)}.</p> : (
                   <>
                     <div class="stat"><span class="stat__value">{b.value}</span><span class="stat__label">{b.unit}</span></div>

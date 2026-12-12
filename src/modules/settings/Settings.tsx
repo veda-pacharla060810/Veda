@@ -28,7 +28,7 @@ export default function Settings() {
     <div>
       <PageHead title="Settings" />
       <Tabs tabs={TABS} value={tab} onChange={(v) => navigate('settings', { tab: v })} label="Settings sections" />
-      <Card>
+      <Card variant="plain">
         {tab === 'appearance' && <Appearance />}
         {tab === 'layout' && <Layout />}
         {tab === 'modules' && <Modules />}

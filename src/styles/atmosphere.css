@@ -1,65 +1,141 @@
-/* ───────────── The permanent VEDA atmosphere: sunlight through a window, floating dust ─────────────
-   One fixed layer behind the content. Never intercepts clicks. Themes change only its tint. */
-.atmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+/* ─────────────── VEDA atmosphere: a sunlit room ───────────────
+   Fixed behind everything, never intercepts input. Themes change only the tints. */
+.atmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; background: var(--room); }
 
-/* warm base wash: the room is lit from the window side */
-.atmos__wash {
+/* the wall: warm, slightly deeper than the paper surfaces so light can read on it */
+.atmos__room {
   position: absolute; inset: 0;
   background:
-    radial-gradient(120% 90% at var(--sun-x, 12%) -10%, color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 70%), transparent) 0%, transparent 60%),
-    linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--bg-2) 70%, transparent));
+    radial-gradient(140% 100% at 50% 0%, transparent 55%, color-mix(in srgb, var(--taupe) 14%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 70%, var(--room)) 0%, var(--room) 60%, color-mix(in srgb, var(--champagne) 55%, var(--room)) 100%);
 }
 
-/* the light shaft entering through the window */
-.atmos__beam {
-  position: absolute; top: -30vh; left: var(--beam-left, -8vw);
-  width: 72vw; height: 170vh;
-  transform: rotate(var(--beam-angle, -28deg)); transform-origin: top left;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 55%), transparent) 18%,
-    color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 85%), transparent) 42%,
-    color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 45%), transparent) 72%,
+/* glow around the window the light enters from */
+.atmos__bloom {
+  position: absolute; width: 120vmax; height: 120vmax;
+  left: calc(var(--src-x) - 60vmax); top: calc(var(--src-y) - 60vmax);
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 120%), transparent) 0%,
+    color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 60%), transparent) 35%,
+    color-mix(in srgb, var(--peach) calc(var(--sun-strength) * 18%), transparent) 62%,
     transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.85) 45%, transparent 92%);
-          mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.85) 45%, transparent 92%);
-  mix-blend-mode: soft-light;
-  opacity: 1;
-  animation: beam-breathe 14s ease-in-out infinite alternate;
 }
-:root[data-dark="1"] .atmos__beam { mix-blend-mode: screen; }
-.atmos__beam--core { width: 38vw; left: calc(var(--beam-left, -8vw) + 12vw); mix-blend-mode: normal; opacity: calc(var(--sun-strength) * .55); filter: none; }
 
-/* window-frame shadows (mullions) cast across the light */
-.atmos__window {
-  position: absolute; top: -20vh; left: var(--beam-left, -8vw);
-  width: 72vw; height: 160vh;
-  transform: rotate(var(--beam-angle, -28deg)) skewX(-8deg); transform-origin: top left;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(24% - 10px), rgba(var(--shadow-rgb), .085) calc(24% - 10px) 24%),
-    repeating-linear-gradient(180deg, transparent 0 calc(30vh - 12px), rgba(var(--shadow-rgb), .07) calc(30vh - 12px) 30vh);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 75%);
-          mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 75%);
-  animation: window-drift 90s ease-in-out infinite alternate;
-  opacity: calc(.5 + var(--sun-strength) * .7);
+/* light shafts: four soft bands of different widths, each breathing at its own pace */
+.atmos__rays {
+  position: absolute; left: var(--src-x); top: var(--src-y);
+  width: calc(var(--patch-w) * 1.5); height: 190vh;
+  translate: -50% 0; rotate: var(--ray-rot); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 52%, transparent 96%);
+          mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 52%, transparent 96%);
 }
-:root[data-dark="1"] .atmos__window { opacity: .35; }
+.atmos__rays i {
+  position: absolute; top: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff calc(var(--sun-strength) * 46%), transparent) 50%, transparent);
+  mix-blend-mode: soft-light;
+  animation: ray 11s ease-in-out infinite alternate;
+}
+.atmos__rays i:nth-child(1) { left: 10%; width: 22%; animation-duration: 13s; }
+.atmos__rays i:nth-child(2) { left: 30%; width: 12%; animation-duration: 9s; animation-delay: -3s; }
+.atmos__rays i:nth-child(3) { left: 46%; width: 30%; animation-duration: 15s; animation-delay: -6s; }
+.atmos__rays i:nth-child(4) { left: 74%; width: 10%; animation-duration: 10s; animation-delay: -2s; }
+.atmos__rays i { background-color: transparent; }
+.atmos__rays::before {
+  content: ''; position: absolute; inset: 0 8%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 55%), transparent) 50%, transparent);
+}
+@keyframes ray { from { opacity: .55; } to { opacity: 1; } }
+
+/* the window projected on the wall: a bright skewed pane split by soft mullion shadows */
+.atmos__window {
+  position: absolute; left: var(--patch-x); top: var(--patch-y);
+  width: var(--patch-w); height: var(--patch-h);
+  translate: -50% -50%; transform: rotate(-4deg) skewX(var(--patch-skew));
+  animation: sun-drift 120s ease-in-out infinite alternate;
+  -webkit-mask-image: radial-gradient(70% 72% at 50% 50%, #000 52%, transparent 100%);
+          mask-image: radial-gradient(70% 72% at 50% 50%, #000 52%, transparent 100%);
+}
+.atmos__pane {
+  position: absolute; inset: 0;
+  background:
+    /* mullions: one vertical, one horizontal bar, and a thin glazing bar */
+    linear-gradient(90deg, transparent calc(50% - 14px), rgba(var(--shadow-rgb), .20) calc(50% - 7px), rgba(var(--shadow-rgb), .20) calc(50% + 7px), transparent calc(50% + 14px)),
+    linear-gradient(180deg, transparent calc(42% - 12px), rgba(var(--shadow-rgb), .18) calc(42% - 6px), rgba(var(--shadow-rgb), .18) calc(42% + 6px), transparent calc(42% + 12px)),
+    linear-gradient(90deg, transparent calc(25% - 4px), rgba(var(--shadow-rgb), .07) 25%, transparent calc(25% + 4px), transparent calc(75% - 4px), rgba(var(--shadow-rgb), .07) 75%, transparent calc(75% + 4px)),
+    /* the light itself, warm and brightest towards the top */
+    linear-gradient(170deg, color-mix(in srgb, #fff calc(var(--sun-strength) * 85%), var(--sun)) 0%, color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 130%), transparent) 55%, color-mix(in srgb, var(--peach) calc(var(--sun-strength) * 50%), transparent) 100%);
+  opacity: calc(.35 + var(--sun-strength) * .75);
+}
+:root[data-dark="1"] .atmos__pane { mix-blend-mode: screen; opacity: .55; }
+@keyframes sun-drift { from { translate: -51% -50%; } to { translate: -48% -49%; } }
+
+/* dappled leaf shadows from a plant on the sill */
+.atmos__leafwrap {
+  position: absolute; left: var(--patch-x); top: var(--patch-y);
+  width: calc(var(--patch-w) * .78); aspect-ratio: 1;
+  translate: -2% -72%; color: rgb(var(--shadow-rgb));
+  opacity: calc(.06 + var(--sun-strength) * .10);
+}
+.atmos__leaves { width: 100%; height: 100%; overflow: visible; transform-origin: 0% 100%; will-change: transform; animation: sway 10s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.4deg) translateX(6px); } }
+:root[data-dark="1"] .atmos__leafwrap { opacity: .25; color: #000; }
 
 .atmos__dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-@keyframes beam-breathe { from { opacity: .92; } to { opacity: 1; } }
-@keyframes window-drift { from { translate: 0 0; } to { translate: 2.5vw 1.5vh; } }
+/* fine paper grain over the whole room */
+.atmos__grain {
+  position: absolute; inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .16; mix-blend-mode: multiply;
+}
+:root[data-dark="1"] .atmos__grain { mix-blend-mode: overlay; opacity: .25; }
 
-@media (prefers-reduced-motion: reduce) { .atmos__beam, .atmos__window { animation: none; } }
-:root[data-motion="reduce"] .atmos__beam, :root[data-motion="reduce"] .atmos__window { animation: none; }
+/* ─────────────── the light veil: sunlight falling across the interface ─────────────── */
+.veil { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.veil__beam {
+  position: absolute; left: var(--src-x); top: var(--src-y);
+  width: calc(var(--patch-w) * 1.25); height: 190vh;
+  translate: -50% 0; rotate: var(--ray-rot); transform-origin: 50% 0;
+  /* multiply tints what the light touches warm, without ever lowering text contrast */
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--peach) calc(var(--sun-strength) * 32%), transparent) 30%, color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 60%), transparent) 52%, color-mix(in srgb, var(--peach) calc(var(--sun-strength) * 26%), transparent) 72%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 18%, #000 50%, transparent 88%);
+          mask-image: linear-gradient(180deg, transparent 4%, #000 18%, #000 50%, transparent 88%);
+  mix-blend-mode: multiply; opacity: .5;
+}
+.veil__glow {
+  position: absolute; left: var(--src-x); top: var(--src-y);
+  width: calc(var(--patch-w) * .7); height: 150vh;
+  translate: -50% 0; rotate: var(--ray-rot); transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(255,250,240,.9) 50%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent 6%, #000 22%, transparent 62%);
+          mask-image: linear-gradient(180deg, transparent 6%, #000 22%, transparent 62%);
+  mix-blend-mode: soft-light; opacity: calc(var(--sun-strength) * .35);
+}
+.veil__mullions {
+  position: absolute; left: var(--patch-x); top: var(--patch-y);
+  width: var(--patch-w); height: var(--patch-h);
+  translate: -50% -50%; transform: rotate(-4deg) skewX(var(--patch-skew));
+  background:
+    linear-gradient(90deg, transparent calc(50% - 14px), rgba(var(--shadow-rgb), .5) calc(50% - 6px), rgba(var(--shadow-rgb), .5) calc(50% + 6px), transparent calc(50% + 14px)),
+    linear-gradient(180deg, transparent calc(42% - 12px), rgba(var(--shadow-rgb), .45) calc(42% - 5px), rgba(var(--shadow-rgb), .45) calc(42% + 5px), transparent calc(42% + 12px));
+  -webkit-mask-image: radial-gradient(60% 62% at 50% 50%, #000 40%, transparent 100%);
+          mask-image: radial-gradient(60% 62% at 50% 50%, #000 40%, transparent 100%);
+  mix-blend-mode: multiply; opacity: .045;
+  animation: sun-drift 120s ease-in-out infinite alternate;
+}
+:root[data-dark="1"] .veil__beam { mix-blend-mode: screen; opacity: .12; }
+:root[data-dark="1"] .veil__glow { opacity: .06; }
+:root[data-dark="1"] .veil__mullions { opacity: .12; }
+
+/* surfaces catch the light on the edge facing the window */
+.lit { background-image: linear-gradient(var(--light-angle, 150deg), color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 38%), transparent) 0%, transparent 42%); }
+
+/* stillness: reduced motion keeps every layer, just without movement */
+@media (prefers-reduced-motion: reduce) { .atmos__rays i, .atmos__window, .atmos__leaves, .veil__mullions { animation: none !important; } }
+:root[data-motion="reduce"] .atmos__rays i, :root[data-motion="reduce"] .atmos__window, :root[data-motion="reduce"] .atmos__leaves, :root[data-motion="reduce"] .veil__mullions { animation: none !important; }
 
 @media (max-width: 767px) {
-  .atmos__beam { width: 130vw; --beam-angle: -22deg; }
-  .atmos__window { width: 130vw; }
-  .atmos__beam--core { width: 60vw; }
+  .atmos__rays i:nth-child(4) { display: none; }
+  .atmos__leafwrap { width: 70vw; opacity: calc(.05 + var(--sun-strength) * .08); }
 }
-
-/* light catching surfaces: a faint highlight on the edge that faces the window */
-.lit {
-  background-image: linear-gradient(var(--light-dir, 155deg), color-mix(in srgb, var(--sun) calc(var(--sun-strength) * 30%), transparent) 0%, transparent 38%);
-}
+@media print { .atmos, .veil { display: none; } }

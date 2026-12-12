@@ -47,7 +47,7 @@ export default function Sleep() {
       </PageHead>
       {!recs.length ? <Card><Empty icon="sleep" title="No sleep records yet" text="Log when you went to sleep and woke up. Summaries appear once you have records." action={<Button variant="primary" onClick={() => setEditing({ date: addDays(todayKey(), -1) })}>Log sleep</Button>} /></Card> : (
         <div class="stack">
-          <Card title="Week summary" actions={<><Button size="sm" iconOnly icon="chevL" label="Previous week" onClick={() => setWeekOf(addDays(weekOf, -7))} /><span class="small muted">{fmtShort(weekOf)} – {fmtShort(addDays(weekOf, 6))}</span><Button size="sm" iconOnly icon="chevR" label="Next week" onClick={() => setWeekOf(addDays(weekOf, 7))} /></>}>
+          <Card variant="veil" title="Week summary" actions={<><Button size="sm" iconOnly icon="chevL" label="Previous week" onClick={() => setWeekOf(addDays(weekOf, -7))} /><span class="small muted">{fmtShort(weekOf)} – {fmtShort(addDays(weekOf, 6))}</span><Button size="sm" iconOnly icon="chevR" label="Next week" onClick={() => setWeekOf(addDays(weekOf, 7))} /></>}>
             {!week.length ? <p class="muted small">No records this week.</p> : (
               <div class="grid-3">
                 <div class="stat"><span class="stat__value">{fmtDuration(avg(week))}</span><span class="stat__label">average sleep ({week.length} night{week.length === 1 ? '' : 's'})</span></div>
@@ -60,7 +60,7 @@ export default function Sleep() {
             <Card title="Last 30 nights (hours)">{last30.some((p) => p.value != null) ? <LineChart points={last30} label="Hours slept, last 30 nights" format={(n) => n + ' h'} yMin={0} /> : <p class="small muted">No records in the last 30 nights.</p>}</Card>
             <Card title="Monthly average (hours)"><BarChart data={monthly.map((m) => ({ label: m.label, value: m.value }))} label="Average hours slept per month" format={(n) => n + ' h'} /><p class="xs muted" style={{ marginTop: 6 }}>Months with no records show no bar.</p></Card>
           </div>
-          <Card title="Records">
+          <Card variant="plain" title="Records">
             <div class="list">{recs.slice(0, 120).map((x) => (
               <div class="row row--click" onClick={() => setEditing(x)}>
                 <span class="time-col">{fmtDate(x.date)}</span>

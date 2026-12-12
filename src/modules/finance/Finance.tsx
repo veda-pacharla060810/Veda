@@ -69,12 +69,12 @@ export default function Finance() {
       {tab === 'expenses' && (
         <div class="stack">
           <div class="grid-3">
-            <Card><div class="stat"><span class="stat__value">{fmtMoney(total)}</span><span class="stat__label">spent in {MONTHS[Number(month.slice(5)) - 1]}</span></div></Card>
-            <Card><div class="stat"><span class="stat__value">{inMonth.length}</span><span class="stat__label">expenses</span></div></Card>
-            <Card>{overall ? <div class="stat"><span class="stat__value" style={{ color: total > overall.amount ? 'var(--danger)' : undefined }}>{fmtMoney(Math.abs(overall.amount - total))}</span><span class="stat__label">{total > overall.amount ? 'over budget' : 'left in budget'}</span></div>
+            <Card variant="veil"><div class="stat"><span class="stat__value">{fmtMoney(total)}</span><span class="stat__label">spent in {MONTHS[Number(month.slice(5)) - 1]}</span></div></Card>
+            <Card variant="veil"><div class="stat"><span class="stat__value">{inMonth.length}</span><span class="stat__label">expenses</span></div></Card>
+            <Card variant="veil">{overall ? <div class="stat"><span class="stat__value" style={{ color: total > overall.amount ? 'var(--danger)' : undefined }}>{fmtMoney(Math.abs(overall.amount - total))}</span><span class="stat__label">{total > overall.amount ? 'over budget' : 'left in budget'}</span></div>
               : <div class="stat"><span class="stat__value">{prevTotal ? fmtMoney(prevTotal) : '—'}</span><span class="stat__label">last month</span></div>}</Card>
           </div>
-          <Card>
+          <Card variant="plain">
             <div class="toolbar">
               <SearchInput value={q} onInput={setQ} placeholder="Search expenses" />
               <select class="select" style={{ width: 'auto' }} aria-label="Filter by category" value={catFilter} onChange={(e) => setCatFilter((e.target as HTMLSelectElement).value)}>
@@ -191,13 +191,13 @@ function FinanceAnalytics({ month, expenses, categories }: { month: string; expe
   return (
     <div class="stack">
       <div class="grid-3">
-        <Card><div class="stat"><span class="stat__value">{fmtMoney(total)}</span><span class="stat__label">{monthLabel(month)}</span></div>
+        <Card variant="veil"><div class="stat"><span class="stat__value">{fmtMoney(total)}</span><span class="stat__label">{monthLabel(month)}</span></div>
           {prevTotal > 0 && <div class="small muted" style={{ marginTop: 6 }}>{total >= prevTotal ? '▲' : '▼'} {fmtMoney(Math.abs(total - prevTotal))} vs {MONTHS[Number(prev.slice(5)) - 1]}</div>}</Card>
-        <Card><div class="stat"><span class="stat__value">{fmtMoney(yearTotal)}</span><span class="stat__label">total in {year}</span></div></Card>
-        <Card><div class="stat"><span class="stat__value">{monthsWithData ? fmtMoney(Math.round(yearTotal / monthsWithData)) : '—'}</span><span class="stat__label">average per month with spending ({monthsWithData})</span></div></Card>
+        <Card variant="veil"><div class="stat"><span class="stat__value">{fmtMoney(yearTotal)}</span><span class="stat__label">total in {year}</span></div></Card>
+        <Card variant="veil"><div class="stat"><span class="stat__value">{monthsWithData ? fmtMoney(Math.round(yearTotal / monthsWithData)) : '—'}</span><span class="stat__label">average per month with spending ({monthsWithData})</span></div></Card>
       </div>
       <div class="grid-2">
-        <Card title="By category">{byCat.length ? <HBars data={byCat} format={(n) => fmtMoney(n)} /> : <p class="small muted">No expenses this month.</p>}</Card>
+        <Card variant="plain" title="By category">{byCat.length ? <HBars data={byCat} format={(n) => fmtMoney(n)} /> : <p class="small muted">No expenses this month.</p>}</Card>
         <Card title="Last 12 months"><BarChart data={trend} label="Spending per month" format={(n) => fmtMoney(toMinor(n)).replace(/\.00$/, '')} /></Card>
       </div>
     </div>

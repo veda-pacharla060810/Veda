@@ -56,7 +56,7 @@ export default function Habits() {
       {!active.length ? <Card><Empty icon="habits" title={tab === 'archived' ? 'No archived habits' : 'No habits yet'} text={tab === 'archived' ? undefined : 'Add a habit you want to keep track of. There are no suggestions — it’s entirely up to you.'} action={tab !== 'archived' && <Button variant="primary" onClick={() => setEditing({})}>New habit</Button>} /></Card>
         : tab === 'month' ? <MonthSummary habits={active} checks={checks} month={month} setMonth={setMonth} categories={categories} />
         : (
-          <Card>
+          <Card variant="veil">
             {tab === 'week' && (
               <div class="spread" style={{ marginBottom: 12 }}>
                 <div class="hstack" style={{ gap: 4 }}>

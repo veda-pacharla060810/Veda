@@ -119,7 +119,7 @@ export default function Tasks() {
               : <Button size="sm" icon="plus" onClick={() => setSavingView(true)}>Save a view</Button>}
           </div>
           {view === 'category' ? <ByCategory tasks={sorted} categories={categories} onOpen={setEditing} /> : (
-            <Card>
+            <Card variant="plain">
               {!sorted.length ? (
                 <Empty icon="tasks" title={view === 'completed' ? 'No completed tasks yet' : q || pri || tag ? 'No tasks match these filters' : 'Nothing here'}
                   text={view === 'completed' ? 'Finished tasks are kept here, so you can look back or reopen them.' : 'Add a task, or switch views.'}
@@ -175,7 +175,7 @@ export function TaskList({ tasks, categories, onOpen }: { tasks: Row[]; categori
 function ByCategory({ tasks, categories, onOpen }: { tasks: Row[]; categories: Row[]; onOpen: (t: Row) => void }) {
   const groups = [...categories.map((c) => ({ c, items: tasks.filter((t) => t.categoryId === c.id) })), { c: { id: '', name: 'No category', color: 'var(--line)' } as unknown as Row, items: tasks.filter((t) => !t.categoryId || !categories.some((c) => c.id === t.categoryId)) }].filter((g) => g.items.length);
   if (!groups.length) return <Card><Empty icon="tasks" title="No open tasks" /></Card>;
-  return <div class="stack">{groups.map((g) => <Card title={<h3 class="card__title hstack"><span class="dot" style={{ background: g.c.color }} />{g.c.name} <span class="muted small">{g.items.length}</span></h3>}><TaskList tasks={g.items} categories={categories} onOpen={onOpen} /></Card>)}</div>;
+  return <div class="stack">{groups.map((g) => <Card variant="plain" title={<h3 class="card__title hstack"><span class="dot" style={{ background: g.c.color }} />{g.c.name} <span class="muted small">{g.items.length}</span></h3>}><TaskList tasks={g.items} categories={categories} onOpen={onOpen} /></Card>)}</div>;
 }
 
 function SaveView({ categories, tags, onClose, onSave }: { categories: Row[]; tags: string[]; onClose: () => void; onSave: (v: SavedView) => void }) {
