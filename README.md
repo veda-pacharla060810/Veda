@@ -51,9 +51,9 @@ npm run preview    # serve the production build
 
 ## Deploying to GitHub Pages
 
-Deployment is automatic: every push to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/`.
+Deployment is automatic: every push to `main` runs `.github/workflows/deploy.yml`, which tests, builds and publishes `dist/` to the `gh-pages` branch.
 
-One-time setup, if the first run fails at the Pages step: open the repository's **Settings → Pages**, set **Source** to **GitHub Actions**, then re-run the workflow from the **Actions** tab.
+If the site doesn't appear, check **Settings → Pages** once: **Source** should be **Deploy from a branch**, branch **gh-pages**, folder **/ (root)**.
 
 The site will be at `https://<your-username>.github.io/<repository-name>/`. The build uses relative paths and hash URLs (`#/academic/materials`), so it works under any repository name and survives page refreshes.
 
